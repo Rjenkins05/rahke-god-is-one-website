@@ -45,6 +45,9 @@
 .char-cat:hover{color:#fff}
 .char-cat:focus-visible{outline:2px solid var(--bright);outline-offset:-2px}
 .char-cat.active{color:var(--acc);border-bottom-color:var(--acc)}
+.char-cat-def{margin:14px 0 0;color:#b6ae99;font-size:.92rem;letter-spacing:.04em}
+.char-empty{margin:2px 0 22px;padding:16px 18px;border:1px solid rgba(255,255,255,.14);color:#b6ae99;font-family:var(--cinzel);letter-spacing:.08em}
+.char-empty[hidden]{display:none}
 .char-pick[hidden]{display:none}
 .fallen-tiles{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0 22px}
 .fallen-tiles[hidden]{display:none}
@@ -325,7 +328,7 @@
 
     <section class="section story-band" id="story"><div class="inner"><p class="section-label">The story</p><p class="story-lede"><strong>In a world where scripture was erased, God is One.</strong> Enter the record of Rahke Elemir's search: people, places, weapons, powers, and mysteries — marked by what is canon and what is still taking shape.</p></div></section>
     <section class="section codex db" id="archive"><div class="inner"><p class="section-label">Character database</p><h2>Choose a character.</h2><p class="section-intro">Step into each character's world. Select a name to open their full record — biography, confirmed information, abilities, attributes, and origin. Only what is established appears; what is unknown stays hidden until it is confirmed.</p><div class="archive-rule"><span class="badge canon">Canon / established</span></div>
-      <div class="char-cats" role="tablist" aria-label="Character placement"><button class="char-cat active" type="button" role="tab" aria-selected="true" data-cat="gifted">Gifted</button><button class="char-cat" type="button" role="tab" aria-selected="false" data-cat="evil">Evil</button><button class="char-cat" type="button" role="tab" aria-selected="false" data-cat="side">Side Characters</button></div><div class="char-select" id="charSelect" role="tablist" aria-label="Characters"></div><div class="fallen-tiles" id="fallenTiles" hidden><div class="fallen-tile">Lucifer</div><div class="fallen-tile">Samyaza</div><div class="fallen-tile">Azazel</div><div class="fallen-tile">Gadreel</div><div class="fallen-tile">Kasdeja</div><div class="fallen-tile">Kokabiel</div><div class="fallen-tile">Penemue</div></div>
+      <div class="char-cats" role="tablist" aria-label="Character placement"><button class="char-cat active" type="button" role="tab" aria-selected="true" data-cat="gifted">Protagonist</button><button class="char-cat" type="button" role="tab" aria-selected="false" data-cat="evil">Antagonist</button><button class="char-cat" type="button" role="tab" aria-selected="false" data-cat="deuteragonist">Deuteragonist</button><button class="char-cat" type="button" role="tab" aria-selected="false" data-cat="tritagonist">Tritagonist</button><button class="char-cat" type="button" role="tab" aria-selected="false" data-cat="side">Side Characters</button></div><p class="char-cat-def" id="charCatDef">The central character whose journey drives the story</p><div class="char-select" id="charSelect" role="tablist" aria-label="Characters"></div><div class="char-empty" id="charEmpty" hidden>No one stands here yet. IT SHALL COME TO PASS.</div><div class="fallen-tiles" id="fallenTiles" hidden><div class="fallen-tile">Lucifer</div><div class="fallen-tile">Samyaza</div><div class="fallen-tile">Azazel</div><div class="fallen-tile">Gadreel</div><div class="fallen-tile">Kasdeja</div><div class="fallen-tile">Kokabiel</div><div class="fallen-tile">Penemue</div></div>
       <div class="char-stage" id="charStage" data-theme="rahke">
         <div class="char-bg" aria-hidden="true"></div>
         <div class="char-fog" aria-hidden="true"></div>
@@ -429,13 +432,19 @@
     }));
     let currentCat='gifted';
     const fallenTiles=document.getElementById('fallenTiles');
+    const charCatDef=document.getElementById('charCatDef');
+    const charEmpty=document.getElementById('charEmpty');
+    const CAT_DEFS={gifted:'The central character whose journey drives the story',evil:'The character or force opposing the protagonist. They create conflict and obstacles',deuteragonist:'The second most important character. Often the protagonist\u2019s closest companion or another central figure',tritagonist:'The third most important character in the central cast',side:'The supporting cast outside the central three'};
     document.querySelectorAll('.char-cat').forEach(t=>t.addEventListener('click',()=>{
       if(t.dataset.cat===currentCat)return;
       currentCat=t.dataset.cat;
       document.querySelectorAll('.char-cat').forEach(x=>{const on=x===t;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on))});
       charSelect.querySelectorAll('.char-pick').forEach(p=>{p.hidden=p.dataset.cat!==currentCat});
       fallenTiles.hidden=currentCat!=='evil';
-      if(currentChar.cat!==currentCat){const first=CHARACTERS.find(c=>c.cat===currentCat);const btn=charSelect.querySelector('.char-pick[data-id="'+first.id+'"]');if(btn)btn.click()}
+      if(charCatDef)charCatDef.textContent=CAT_DEFS[currentCat]||'';
+      const first=CHARACTERS.find(c=>c.cat===currentCat);
+      if(charEmpty)charEmpty.hidden=!!first;
+      if(currentChar.cat!==currentCat&&first){const btn=charSelect.querySelector('.char-pick[data-id="'+first.id+'"]');if(btn)btn.click()}
     }));
     renderChar(currentChar);
     const ISLANDS={
